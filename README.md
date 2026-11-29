@@ -6,7 +6,7 @@ Benchmarks of local LLMs, measured by one tester with one protocol on hardware t
 
 "六畳" (rokujo) is a six-tatami room, a common room size in a Japanese home.
 
-Site: `https://rokujo-llm.ktutumi.dev` (not live yet)
+Site: `https://rokujo-llm.com` (not live yet)
 
 ## Status
 

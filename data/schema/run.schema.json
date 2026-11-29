@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://rokujo-llm.ktutumi.dev/schema/run.schema.json",
+  "$id": "https://rokujo-llm.com/schema/run.schema.json",
   "title": "Measurement run record",
   "description": "One run of the harness against one model on one machine. A null value means that the harness did not measure the value. A null value never means zero.",
   "type": "object",
