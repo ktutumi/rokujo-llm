@@ -1,0 +1,96 @@
+{
+  "pass": true,
+  "timestamp": "2026-11-29T14:20:09Z",
+  "python": "3.14.7",
+  "checks_total": 515,
+  "checks_failed": 0,
+  "time_tolerance_s": 0.04,
+  "rate_tolerance": 0.3,
+  "cases": {
+    "plain": {
+      "checks": 87,
+      "failed": 0
+    },
+    "reasoning_content": {
+      "checks": 28,
+      "failed": 0
+    },
+    "reasoning": {
+      "checks": 28,
+      "failed": 0
+    },
+    "think_tag_split": {
+      "checks": 26,
+      "failed": 0
+    },
+    "no_usage": {
+      "checks": 36,
+      "failed": 0
+    },
+    "sse_quirks": {
+      "checks": 32,
+      "failed": 0
+    },
+    "single_delta": {
+      "checks": 18,
+      "failed": 0
+    },
+    "http_500": {
+      "checks": 37,
+      "failed": 0
+    },
+    "abort_mid_stream": {
+      "checks": 37,
+      "failed": 0
+    },
+    "no_finish_reason": {
+      "checks": 37,
+      "failed": 0
+    },
+    "empty": {
+      "checks": 37,
+      "failed": 0
+    },
+    "stall": {
+      "checks": 38,
+      "failed": 0
+    },
+    "connection_refused": {
+      "checks": 37,
+      "failed": 0
+    },
+    "echo_model_path": {
+      "checks": 3,
+      "failed": 0
+    },
+    "model_is_local_path": {
+      "checks": 3,
+      "failed": 0
+    },
+    "model_label": {
+      "checks": 5,
+      "failed": 0
+    },
+    "answer_mentions_localhost": {
+      "checks": 8,
+      "failed": 0
+    },
+    "git_state first run": {
+      "checks": 4,
+      "failed": 0
+    },
+    "git_state second run": {
+      "checks": 4,
+      "failed": 0
+    },
+    "git_state edited harness": {
+      "checks": 4,
+      "failed": 0
+    },
+    "slow_first": {
+      "checks": 6,
+      "failed": 0
+    }
+  },
+  "failed_checks": []
+}

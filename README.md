@@ -10,7 +10,7 @@ Site: `https://rokujo-llm.ktutumi.dev` (not live yet)
 
 ## Status
 
-This repository holds only the directory layout. The harness, the measurement records, and the site are not committed yet.
+The harness can measure one request at a time. See `harness/README.md`. No real server has been measured yet, so `data/runs/` holds no record. The site is not committed yet.
 
 ## Layout
 
@@ -18,6 +18,7 @@ This repository holds only the directory layout. The harness, the measurement re
 |---|---|
 | `harness/` | Measurement scripts and fixed prompts |
 | `data/runs/` | One JSON record per measurement run. The site reads these files. |
+| `data/schema/` | JSON Schema of the run record |
 | `logs/` | Raw logs of each run |
 | `site/` | Source of the website |
 | `LICENSES/` | License texts |

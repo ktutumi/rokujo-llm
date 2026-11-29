@@ -1,0 +1,9 @@
+[project]
+name = "rokujo-harness"
+version = "0.1.0"
+description = "Measurement harness for rokujo-llm"
+requires-python = ">=3.12"
+dependencies = ["jsonschema>=4.23"]
+
+[tool.uv]
+package = false

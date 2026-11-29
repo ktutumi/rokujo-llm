@@ -1,0 +1,2 @@
+{"id": "prose-ja-1", "kind": "prose", "messages": [{"role": "user", "content": "自宅のパソコンでローカルLLMを動かす利点と注意点を、日本語で400字程度にまとめてください。箇条書きは使わず、文章で書いてください。"}]}
+{"id": "code-py-1", "kind": "code", "messages": [{"role": "user", "content": "Return Python source code only. Implement a function merge_intervals(intervals: list[tuple[int, int]]) -> list[tuple[int, int]] that merges overlapping closed intervals and returns them sorted by start. Include type hints and a docstring. Do not use Markdown fences."}]}
