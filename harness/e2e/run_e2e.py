@@ -313,6 +313,16 @@ def main():
     if record:
         check_trials("answer_mentions_localhost", record, {"ok": True, "answer_chars": 29})
 
+    # --- an answer that starts like a <think> tag: text that the harness held back keeps its arrival time.
+    code, record, _ = run_case("answer_starts_like_think_tag", base_url, "stub/answer_starts_like_think_tag")
+    equal("answer_starts_like_think_tag: exit code", code, 0)
+    if record:
+        equal("answer_starts_like_think_tag: measured trial count", len(measured(record)), 2)
+        check_trials("answer_starts_like_think_tag", record,
+                     {**PLAIN_EXACT, "answer_chars": 11, "completion_tokens": None, "decode_tokens_per_s": None},
+                     (("ttft_s", 0.10), ("ttfa_s", 0.10), ("answer_s", 0.30)),
+                     (("answer_chars_per_s", 10 / 0.30),))
+
     # --- git state: a run adds files to logs/ and data/runs/, and that must not mark the harness as changed.
     check_git_state(base_url)
 

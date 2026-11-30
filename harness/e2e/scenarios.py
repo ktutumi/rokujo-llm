@@ -87,6 +87,18 @@ SCENARIOS = {
         done(0.43),
     ),
 
+    # The answer starts with "<", which can still turn into <think>, so the harness holds it back.
+    # The held text must keep the time when it arrived. With the time of the next delta, the
+    # first answer comes out 0.2 s late and the character rate nearly doubles.
+    "answer_starts_like_think_tag": stream(
+        data(0.05, ROLE),
+        data(0.10, {"content": "<"}),
+        data(0.30, {"content": "div>"}),
+        data(0.40, {"content": "</div>"}),
+        data(0.41, finish="stop"),
+        done(0.42),
+    ),
+
     # The server sends no usage. Token counts must be null, not a count of SSE events.
     "no_usage": stream(*PLAIN_EVENTS, done(0.29)),
 

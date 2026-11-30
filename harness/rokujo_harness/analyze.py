@@ -18,44 +18,52 @@ class ThinkTagSplitter:
 
     A <think> block counts only at the very start of the content. Either tag
     can be split across deltas, so the splitter holds back text that can still
-    turn into a tag.
+    turn into a tag. Held text that turns out to be answer text comes out
+    with the time when it arrived, not the time of the delta that released it.
     """
 
     def __init__(self):
         self.state = "start"
+        self.undecided: list[tuple[float, str]] = []
+        """In state "start": the deltas so far, each with its arrival time."""
         self.held = ""
+        """In state "thinking": the end of the text, when it can still turn into </think>."""
         self.saw_think_tag = False
 
-    def feed(self, text: str) -> list[tuple[str, str]]:
-        self.held += text
-        out = []
+    def feed(self, arrived: float, text: str) -> list[tuple[str, float, str]]:
+        """Return (channel, time, text) for the text that is now known to be thinking or answer.
+
+        The time of answer text is the time when that text arrived. The time of thinking text is
+        the time of this delta, and no metric reads it.
+        """
         if self.state == "start":
-            stripped = self.held.lstrip()
+            self.undecided.append((arrived, text))
+            stripped = "".join(part for _, part in self.undecided).lstrip()
             if stripped.startswith(THINK_OPEN):
                 self.state = "thinking"
                 self.saw_think_tag = True
-                self.held = stripped[len(THINK_OPEN):]
+                self.undecided = []
+                text = stripped[len(THINK_OPEN):]
             elif THINK_OPEN.startswith(stripped):
-                return out
+                return []
             else:
                 self.state = "answer"
+                released, self.undecided = self.undecided, []
+                return [("answer", at, part) for at, part in released]
+        out = []
         if self.state == "thinking":
-            before, close, after = self.held.partition(THINK_CLOSE)
+            before, close, text = (self.held + text).partition(THINK_CLOSE)
             if close:
                 self.state = "answer"
-                self.held = after
-                if before:
-                    out.append(("thinking", before))
+                self.held = ""
             else:
-                keep = _longest_suffix_that_starts(self.held, THINK_CLOSE)
-                emit = self.held[:len(self.held) - keep]
-                self.held = self.held[len(self.held) - keep:]
-                if emit:
-                    out.append(("thinking", emit))
-                return out
-        if self.held:
-            out.append(("answer", self.held))
-            self.held = ""
+                keep = _longest_suffix_that_starts(before, THINK_CLOSE)
+                self.held = before[len(before) - keep:]
+                before = before[:len(before) - keep]
+            if before:
+                out.append(("thinking", arrived, before))
+        if text:
+            out.append(("answer", arrived, text))
         return out
 
 
@@ -103,11 +111,11 @@ def analyze(lines: list[tuple[float, str]]) -> dict:
                     break
             if delta.get("content"):
                 text_times.append(arrived)
-                for channel, text in splitter.feed(delta["content"]):
+                for channel, text_arrived, text in splitter.feed(arrived, delta["content"]):
                     if channel == "thinking":
                         thinking_chars += len(text)
                     else:
-                        answer.append((arrived, text))
+                        answer.append((text_arrived, text))
 
     if finish_reason is None:
         return {"error": "stream_interrupted"}
