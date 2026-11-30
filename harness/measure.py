@@ -35,6 +35,9 @@ from rokujo_harness.capture import capture
 
 LABEL = re.compile(r"[a-z0-9][a-z0-9.-]*")
 HARNESS_DIR = Path(__file__).resolve().parent
+# The request fields that run_trial sets. The record and the measurement depend on them, so --extra-body
+# cannot set them.
+HARNESS_FIELDS = ("model", "messages", "max_tokens", "temperature", "top_p", "stream", "stream_options")
 
 
 class PrivateStringInResponse(Exception):
@@ -47,10 +50,13 @@ def label(value: str) -> str:
     return value
 
 
-def json_object(value: str) -> dict:
+def extra_body(value: str) -> dict:
     parsed = json.loads(value)
     if not isinstance(parsed, dict):
         raise argparse.ArgumentTypeError("must be a JSON object")
+    taken = [name for name in HARNESS_FIELDS if name in parsed]
+    if taken:
+        raise argparse.ArgumentTypeError(f"cannot set {', '.join(map(repr, taken))}, which the harness sets itself")
     return parsed
 
 
@@ -70,7 +76,11 @@ def parse_args():
     ap.add_argument("--max-tokens", type=int, default=256)
     ap.add_argument("--temperature", type=float, default=0)
     ap.add_argument("--top-p", type=float, default=1)
-    ap.add_argument("--extra-body", type=json_object, default={}, help="JSON object merged into every request")
+    ap.add_argument(
+        "--extra-body", type=extra_body, default={},
+        help="JSON object of extra fields for every request. It cannot set a field that the harness sets,"
+        " for example messages or max_tokens.",
+    )
     ap.add_argument("--timeout", type=float, default=600, help="longest wait in seconds for the next bytes")
     ap.add_argument("--record-dir", required=True, type=Path)
     ap.add_argument("--log-dir", required=True, type=Path)

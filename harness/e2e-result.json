@@ -1,14 +1,14 @@
 {
   "pass": true,
-  "timestamp": "2026-11-29T14:46:06Z",
+  "timestamp": "2026-11-30T18:45:26Z",
   "python": "3.14.7",
-  "checks_total": 515,
+  "checks_total": 544,
   "checks_failed": 0,
   "time_tolerance_s": 0.04,
   "rate_tolerance": 0.3,
   "cases": {
     "plain": {
-      "checks": 87,
+      "checks": 88,
       "failed": 0
     },
     "reasoning_content": {
@@ -65,6 +65,34 @@
     },
     "model_is_local_path": {
       "checks": 3,
+      "failed": 0
+    },
+    "extra_body_sets_model": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_messages": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_max_tokens": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_temperature": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_top_p": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_stream": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_stream_options": {
+      "checks": 4,
       "failed": 0
     },
     "model_label": {

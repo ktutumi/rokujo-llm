@@ -10,6 +10,7 @@ The test writes harness/e2e-result.json and exits 0 only when every check passes
 import getpass
 import json
 import platform
+import re
 import shutil
 import socket
 import subprocess
@@ -120,6 +121,18 @@ PLAIN_EXACT = {
 }
 PLAIN_TIMES = (("ttft_s", 0.15), ("ttfa_s", 0.15), ("answer_s", 0.10))
 
+# Every request field that the harness sets, with a value that the stub accepts. The list is
+# written by hand, so a field that measure.py starts to set must be added here as well.
+HARNESS_FIELD_OVERRIDES = {
+    "model": "stub/plain",
+    "messages": [{"role": "user", "content": "same every time"}],
+    "max_tokens": 1,
+    "temperature": 1,
+    "top_p": 0.5,
+    "stream": False,
+    "stream_options": {"include_usage": False},
+}
+
 
 def check_no_private_data(case, record, log_dir, port):
     text = json.dumps(record, ensure_ascii=False)
@@ -191,6 +204,8 @@ def main():
               [(r.get("stream"), r.get("stream_options")) for r in requests],
               [(True, {"include_usage": True})] * 5)
         equal("plain: extra body reaches the server", [r.get("enable_thinking") for r in requests], [False] * 5)
+        equal("plain: request holds only the harness fields and the extra body",
+              [sorted(r) for r in requests], [sorted([*HARNESS_FIELD_OVERRIDES, "enable_thinking"])] * 5)
         equal("plain: sampling parameters", [(r["max_tokens"], r["temperature"], r["top_p"]) for r in requests],
               [(256, 0, 1)] * 5)
 
@@ -274,6 +289,19 @@ def main():
     code, _, _ = run_case("model_is_local_path", base_url, f"{Path.home()}/models/example.gguf", expect_records=0)
     equal("model_is_local_path: exit code", code, 2)
     equal("model_is_local_path: no request is sent", len(server.requests) - requests_before, 0)
+
+    # --- --extra-body cannot set a field that the harness sets: the record would describe another request.
+    for field, value in HARNESS_FIELD_OVERRIDES.items():
+        case = f"extra_body_sets_{field}"
+        requests_before = len(server.requests)
+        code, _, _ = run_case(case, base_url, "stub/plain", ["--extra-body", json.dumps({field: value})],
+                              expect_records=0)
+        equal(f"{case}: exit code", code, 2)
+        equal(f"{case}: no request is sent", len(server.requests) - requests_before, 0)
+        # argparse prints the usage text first, and that text names other options. The error is the last line.
+        error_line = (OUT / case / "stderr.txt").read_text(encoding="utf-8").splitlines()[-1:]
+        equal(f"{case}: the error names this field and no other",
+              [re.findall(r"'(\w+)'", line) for line in error_line if "argument --extra-body:" in line], [[field]])
 
     code, record, log_dir = run_case("model_label", base_url, "stub/plain", ["--model-label", "example-model"])
     equal("model_label: exit code", code, 0)

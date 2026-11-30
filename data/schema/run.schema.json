@@ -60,7 +60,7 @@
         "max_tokens": { "type": "integer", "minimum": 1 },
         "temperature": { "type": "number", "minimum": 0 },
         "top_p": { "type": "number", "minimum": 0, "maximum": 1 },
-        "extra_body": { "type": "object", "description": "Extra request fields, for example a switch that turns thinking off." }
+        "extra_body": { "type": "object", "description": "Extra request fields, for example a switch that turns thinking off. The harness rejects a field that it sets itself, for example messages or max_tokens." }
       }
     },
     "prompt_set": {

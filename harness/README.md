@@ -18,6 +18,10 @@ uv run --project harness python harness/measure.py \
 
 Run `uv run --project harness python harness/measure.py --help` for every option.
 
+`--extra-body` adds fields to every request, for example a switch that turns thinking off. It cannot set `model`, `messages`, `max_tokens`, `temperature`, `top_p`, `stream`, or `stream_options`. The harness sets those fields itself, and the record and the measurement depend on them. If `--extra-body` holds one of them, the harness exits with code 2 before it sends a request.
+
+The harness does not know other names that a server accepts for those fields, for example `max_completion_tokens`. Such a field reaches the server, and `config.extra_body` in the record shows it.
+
 The command writes two things:
 
 - `data/runs/<run_id>.json` is the run record. `data/schema/run.schema.json` defines every field.
