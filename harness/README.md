@@ -18,7 +18,7 @@ uv run --project harness python harness/measure.py \
 
 Run `uv run --project harness python harness/measure.py --help` for every option.
 
-`--extra-body` adds fields to every request, for example a switch that turns thinking off. It cannot set `model`, `messages`, `max_tokens`, `temperature`, `top_p`, `stream`, or `stream_options`. The harness sets those fields itself, and the record and the measurement depend on them. If `--extra-body` holds one of them, the harness exits with code 2 before it sends a request.
+`--extra-body` adds fields to every request, for example a switch that turns thinking off. It cannot set `model`, `messages`, `max_tokens`, `temperature`, `top_p`, `stream`, or `stream_options`. The harness sets those fields itself, and the record and the measurement depend on them. It cannot set `n` either, not even to 1, because the harness measures one completion per request. If `--extra-body` holds one of these fields, the harness exits with code 2 before it sends a request.
 
 The harness does not know other names that a server accepts for those fields, for example `max_completion_tokens`. Such a field reaches the server, and `config.extra_body` in the record shows it.
 
@@ -53,6 +53,7 @@ The harness does not check the generated text, because a model can write an addr
 2. The harness sends each prompt `--trials` times. The default is 3.
 3. Every request starts with a unique line. The server cannot reuse a cached prefix, so `cache_mode` is `cold`.
 4. Token counts come only from the `usage` object that the server sends. When the server sends none, the token fields are null.
+5. Every trial measures one completion. If a chunk of the response holds more than one choice, or a choice with an index other than 0, the trial fails with the error `multiple_choices`.
 
 ## Test the harness
 
@@ -67,4 +68,5 @@ A record made against the stub has `synthetic` set to true. Do not copy such a r
 ## Limits
 
 - No real server has been measured with this harness yet. The three thinking formats in the scenarios follow public descriptions, not captured streams.
+- The harness finds a second completion by its choice index, or by two choices in one chunk. It cannot find one that a server sends in later chunks without an index.
 - The harness measures one request at a time. It does not measure power, concurrency, or long contexts.

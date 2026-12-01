@@ -1,8 +1,8 @@
 {
   "pass": true,
-  "timestamp": "2026-12-01T00:26:40Z",
+  "timestamp": "2026-12-01T00:40:44Z",
   "python": "3.14.7",
-  "checks_total": 635,
+  "checks_total": 765,
   "checks_failed": 0,
   "time_tolerance_s": 0.04,
   "rate_tolerance": 0.3,
@@ -36,27 +36,35 @@
       "failed": 0
     },
     "http_500": {
-      "checks": 37,
+      "checks": 43,
       "failed": 0
     },
     "abort_mid_stream": {
-      "checks": 37,
+      "checks": 43,
       "failed": 0
     },
     "no_finish_reason": {
-      "checks": 37,
+      "checks": 43,
       "failed": 0
     },
     "empty": {
-      "checks": 37,
+      "checks": 43,
+      "failed": 0
+    },
+    "two_choices": {
+      "checks": 43,
+      "failed": 0
+    },
+    "two_choices_in_one_chunk": {
+      "checks": 43,
       "failed": 0
     },
     "stall": {
-      "checks": 38,
+      "checks": 44,
       "failed": 0
     },
     "connection_refused": {
-      "checks": 37,
+      "checks": 43,
       "failed": 0
     },
     "echo_model_path": {
@@ -92,6 +100,14 @@
       "failed": 0
     },
     "extra_body_sets_stream_options": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_n": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_n_to_one": {
       "checks": 4,
       "failed": 0
     },

@@ -92,7 +92,10 @@ def parse_chunk(line: str) -> dict | None:
 
 
 def analyze(lines: list[tuple[float, str]]) -> dict:
-    """Return {"error": None, <metrics>} or {"error": <reason>} for a stream that ended."""
+    """Return {"error": None, <metrics>} or {"error": <reason>} for a stream that ended.
+
+    The metrics describe one completion, so a stream that holds more than one choice is an error.
+    """
     splitter = ThinkTagSplitter()
     text_times = []
     thinking_chars = 0
@@ -106,7 +109,11 @@ def analyze(lines: list[tuple[float, str]]) -> dict:
         if chunk is None:
             continue
         usage = chunk.get("usage") or usage
-        for choice in chunk.get("choices") or []:
+        choices = chunk.get("choices") or []
+        # Timings and usage of a response with several completions describe no single completion.
+        if len(choices) > 1 or any(choice.get("index") not in (None, 0) for choice in choices):
+            return {"error": "multiple_choices"}
+        for choice in choices:
             delta = choice.get("delta") or {}
             finish_reason = choice.get("finish_reason") or finish_reason
             for name in REASONING_FIELDS:

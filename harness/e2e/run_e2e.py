@@ -112,7 +112,7 @@ FAILED_TRIAL = {
     "ok": False, "ttft_s": None, "ttfa_s": None, "thinking_s": None, "answer_s": None,
     "thinking_chars": None, "answer_chars": None, "answer_chars_per_s": None,
     "prompt_tokens": None, "completion_tokens": None, "reasoning_tokens": None,
-    "decode_tokens_per_s": None, "reasoning_format": None,
+    "decode_tokens_per_s": None, "reasoning_format": None, "finish_reason": None, "total_s": None,
 }
 
 PLAIN_EXACT = {
@@ -263,6 +263,8 @@ def main():
         ("abort_mid_stream", "stub/abort_mid_stream", base_url, [], "stream_interrupted", 200),
         ("no_finish_reason", "stub/no_finish_reason", base_url, [], "stream_interrupted", 200),
         ("empty", "stub/empty", base_url, [], "empty_response", 200),
+        ("two_choices", "stub/two_choices", base_url, [], "multiple_choices", 200),
+        ("two_choices_in_one_chunk", "stub/two_choices_in_one_chunk", base_url, [], "multiple_choices", 200),
         ("stall", "stub/stall", base_url, ["--timeout", "0.4"], "timeout", 200),
         ("connection_refused", "stub/plain", f"http://127.0.0.1:{closed_port()}/v1", [], "connection_error", None),
     )
@@ -272,6 +274,8 @@ def main():
         elapsed = time.perf_counter() - started
         equal(f"{case}: exit code", code, 3)
         if record:
+            equal(f"{case}: measured trial count", len(measured(record)), 2)
+            equal(f"{case}: token_count_source", record["token_count_source"], None)
             check_trials(case, record, {**FAILED_TRIAL, "error": error, "http_status": status})
             equal(f"{case}: aggregates count no trial", [v["n"] for v in record["aggregates"].values()], [0, 0])
             equal(f"{case}: aggregates hold no statistics",
@@ -291,8 +295,10 @@ def main():
     equal("model_is_local_path: no request is sent", len(server.requests) - requests_before, 0)
 
     # --- --extra-body cannot set a field that the harness sets: the record would describe another request.
-    for field, value in HARNESS_FIELD_OVERRIDES.items():
-        case = f"extra_body_sets_{field}"
+    # It cannot set n either, not even to 1: the harness measures one completion per request.
+    rejected = [(f"extra_body_sets_{field}", field, value) for field, value in HARNESS_FIELD_OVERRIDES.items()]
+    rejected += [("extra_body_sets_n", "n", 2), ("extra_body_sets_n_to_one", "n", 1)]
+    for case, field, value in rejected:
         requests_before = len(server.requests)
         code, _, _ = run_case(case, base_url, "stub/plain", ["--extra-body", json.dumps({field: value})],
                               expect_records=0)

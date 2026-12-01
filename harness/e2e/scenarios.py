@@ -9,16 +9,27 @@ import json
 from pathlib import Path
 
 
-def data(t, delta=None, finish=None, usage=None, prefix="data: ", model=None):
-    """One SSE data event at time t, followed by the blank line that ends it."""
+def data(t, delta=None, finish=None, usage=None, prefix="data: ", model=None, index: int | None = 0):
+    """One SSE data event at time t, followed by the blank line that ends it.
+
+    With index None, the choice has no index.
+    """
     chunk = {"id": "stub", "object": "chat.completion.chunk", "choices": []}
     if delta is not None or finish is not None:
-        chunk["choices"] = [{"index": 0, "delta": delta or {}, "finish_reason": finish}]
+        choice = {"delta": delta or {}, "finish_reason": finish}
+        chunk["choices"] = [choice if index is None else {"index": index, **choice}]
     if usage is not None:
         chunk["usage"] = usage
     if model is not None:
         chunk["model"] = model
     return [[t, prefix + json.dumps(chunk, ensure_ascii=False)], [t, ""]]
+
+
+def two_choices(t, first, second, finish=None):
+    """One SSE data event at time t that holds two choices without an index."""
+    choices = [{"delta": delta, "finish_reason": finish} for delta in (first, second)]
+    chunk = {"id": "stub", "object": "chat.completion.chunk", "choices": choices}
+    return [[t, "data: " + json.dumps(chunk, ensure_ascii=False)], [t, ""]]
 
 
 def done(t):
@@ -125,16 +136,17 @@ SCENARIOS = {
     # The server sends no usage. Token counts must be null, not a count of SSE events.
     "no_usage": stream(*PLAIN_EVENTS, done(0.29)),
 
-    # Keep-alive comments, an event field, "data:" without a space, and no [DONE] line.
+    # Keep-alive comments, an event field, "data:" without a space, choices without an index,
+    # and no [DONE] line. A choice without an index is still the one completion of the response.
     "sse_quirks": stream(
         [[0.01, ": keep-alive"], [0.01, ""]],
         [[0.05, "event: message"]],
         data(0.05, ROLE, prefix="data:"),
         data(0.15, {"content": "こん"}, prefix="data:"),
         [[0.17, ": keep-alive"], [0.17, ""]],
-        data(0.20, {"content": "にちは"}),
-        data(0.25, {"content": "。"}),
-        data(0.27, finish="stop"),
+        data(0.20, {"content": "にちは"}, index=None),
+        data(0.25, {"content": "。"}, index=None),
+        data(0.27, finish="stop", index=None),
         data(0.28, usage=USAGE_4),
     ),
 
@@ -175,6 +187,29 @@ SCENARIOS = {
 
     # The server finishes without any text.
     "empty": stream(data(0.05, ROLE), data(0.10, finish="stop"), done(0.11)),
+
+    # The server sends two completions, as it does for "n": 2. If the harness mixes the choices,
+    # "Hello" of choice 1 counts as thinking of choice 0, and the usage covers both completions.
+    "two_choices": stream(
+        data(0.05, ROLE),
+        data(0.10, {"content": "<think>考え"}),
+        data(0.12, {"content": "Hello"}, index=1),
+        data(0.20, {"content": "</think>答え"}),
+        data(0.22, {"content": " world"}, index=1),
+        data(0.25, finish="stop"),
+        data(0.26, finish="stop", index=1),
+        data(0.27, usage={"prompt_tokens": 12, "completion_tokens": 9}),
+        done(0.28),
+    ),
+
+    # The server sends two completions in every chunk and gives the choices no index.
+    "two_choices_in_one_chunk": stream(
+        two_choices(0.05, ROLE, ROLE),
+        two_choices(0.10, {"content": "こん"}, {"content": "Hel"}),
+        two_choices(0.20, {"content": "にちは"}, {"content": "lo"}),
+        two_choices(0.21, {}, {}, finish="stop"),
+        done(0.22),
+    ),
 
     # The server names the model by its local path in every chunk. The log must not keep that path.
     "echo_model_path": stream(

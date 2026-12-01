@@ -57,6 +57,8 @@ def extra_body(value: str) -> dict:
     taken = [name for name in HARNESS_FIELDS if name in parsed]
     if taken:
         raise argparse.ArgumentTypeError(f"cannot set {', '.join(map(repr, taken))}, which the harness sets itself")
+    if "n" in parsed:
+        raise argparse.ArgumentTypeError("cannot set 'n': the harness measures one completion per request")
     return parsed
 
 
@@ -78,7 +80,7 @@ def parse_args():
     ap.add_argument("--top-p", type=float, default=1)
     ap.add_argument(
         "--extra-body", type=extra_body, default={},
-        help="JSON object of extra fields for every request. It cannot set a field that the harness sets,"
+        help="JSON object of extra fields for every request. It cannot set n or a field that the harness sets,"
         " for example messages or max_tokens.",
     )
     ap.add_argument("--timeout", type=float, default=600, help="longest wait in seconds for the next bytes")

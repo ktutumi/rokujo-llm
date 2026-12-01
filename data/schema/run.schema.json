@@ -60,7 +60,7 @@
         "max_tokens": { "type": "integer", "minimum": 1 },
         "temperature": { "type": "number", "minimum": 0 },
         "top_p": { "type": "number", "minimum": 0, "maximum": 1 },
-        "extra_body": { "type": "object", "description": "Extra request fields, for example a switch that turns thinking off. The harness rejects a field that it sets itself, for example messages or max_tokens." }
+        "extra_body": { "type": "object", "description": "Extra request fields, for example a switch that turns thinking off. The harness rejects n and every field that it sets itself, for example messages or max_tokens." }
       }
     },
     "prompt_set": {
@@ -137,7 +137,10 @@
         "kind": { "enum": ["prose", "code"] },
         "warmup": { "type": "boolean", "description": "A warm-up trial is recorded but excluded from aggregates." },
         "ok": { "type": "boolean" },
-        "error": { "enum": [null, "http_error", "connection_error", "timeout", "stream_interrupted", "empty_response"] },
+        "error": {
+          "enum": [null, "http_error", "connection_error", "timeout", "stream_interrupted", "empty_response", "multiple_choices"],
+          "description": "null when the trial succeeded. multiple_choices means that a chunk of the response held more than one choice, or a choice with an index other than 0, so no metric describes a single completion."
+        },
         "http_status": { "type": ["integer", "null"] },
         "finish_reason": { "type": ["string", "null"] },
         "reasoning_format": {
