@@ -1,8 +1,8 @@
 {
   "pass": true,
-  "timestamp": "2026-11-30T18:46:03Z",
+  "timestamp": "2026-12-01T00:26:40Z",
   "python": "3.14.7",
-  "checks_total": 577,
+  "checks_total": 635,
   "checks_failed": 0,
   "time_tolerance_s": 0.04,
   "rate_tolerance": 0.3,
@@ -105,6 +105,14 @@
     },
     "answer_starts_like_think_tag": {
       "checks": 33,
+      "failed": 0
+    },
+    "cut_off_before_think_tag": {
+      "checks": 29,
+      "failed": 0
+    },
+    "cut_off_in_close_tag": {
+      "checks": 29,
       "failed": 0
     },
     "git_state first run": {

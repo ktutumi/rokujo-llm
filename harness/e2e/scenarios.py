@@ -99,6 +99,29 @@ SCENARIOS = {
         done(0.42),
     ),
 
+    # The response is cut off while the content can still turn into <think>. A tag that never
+    # completed is answer text. If the harness drops the held text, the trial reports no answer.
+    # If it gives the last held delta the time of the finish chunk, the character rate falls to
+    # a third. If it counts the held newline as answer text, the first answer comes out 0.1 s early.
+    "cut_off_before_think_tag": stream(
+        data(0.05, ROLE),
+        data(0.10, {"content": "\n"}),
+        data(0.20, {"content": "<"}),
+        data(0.30, {"content": "thi"}),
+        data(0.50, finish="length"),
+        done(0.51),
+    ),
+
+    # The response is cut off inside the thinking, in the middle of </think>. The held "</thi"
+    # is thinking text. If the harness drops it, thinking_chars comes out 5 too low.
+    "cut_off_in_close_tag": stream(
+        data(0.05, ROLE),
+        data(0.10, {"content": "<think>考え"}),
+        data(0.20, {"content": "中</thi"}),
+        data(0.21, finish="length"),
+        done(0.22),
+    ),
+
     # The server sends no usage. Token counts must be null, not a count of SSE events.
     "no_usage": stream(*PLAIN_EVENTS, done(0.29)),
 

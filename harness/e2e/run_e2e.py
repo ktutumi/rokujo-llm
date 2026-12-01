@@ -323,6 +323,26 @@ def main():
                      (("ttft_s", 0.10), ("ttfa_s", 0.10), ("answer_s", 0.30)),
                      (("answer_chars_per_s", 10 / 0.30),))
 
+    # --- a response that ends while the harness still holds text back: the held text is counted.
+    code, record, _ = run_case("cut_off_before_think_tag", base_url, "stub/cut_off_before_think_tag")
+    equal("cut_off_before_think_tag: exit code", code, 0)
+    if record:
+        equal("cut_off_before_think_tag: measured trial count", len(measured(record)), 2)
+        check_trials("cut_off_before_think_tag", record,
+                     {**PLAIN_EXACT, "finish_reason": "length", "answer_chars": 4},
+                     (("ttft_s", 0.10), ("ttfa_s", 0.20), ("answer_s", 0.10)),
+                     (("answer_chars_per_s", 3 / 0.10),))
+
+    code, record, _ = run_case("cut_off_in_close_tag", base_url, "stub/cut_off_in_close_tag")
+    equal("cut_off_in_close_tag: exit code", code, 0)
+    if record:
+        equal("cut_off_in_close_tag: measured trial count", len(measured(record)), 2)
+        check_trials("cut_off_in_close_tag", record,
+                     {"ok": True, "error": None, "http_status": 200, "finish_reason": "length",
+                      "reasoning_format": "think_tag", "thinking_chars": 8, "answer_chars": 0,
+                      "ttfa_s": None, "thinking_s": None, "answer_s": None, "answer_chars_per_s": None},
+                     (("ttft_s", 0.10),))
+
     # --- git state: a run adds files to logs/ and data/runs/, and that must not mark the harness as changed.
     check_git_state(base_url)
 

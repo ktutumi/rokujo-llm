@@ -18,8 +18,12 @@ class ThinkTagSplitter:
 
     A <think> block counts only at the very start of the content. Either tag
     can be split across deltas, so the splitter holds back text that can still
-    turn into a tag. Held text that turns out to be answer text comes out
-    with the time when it arrived, not the time of the delta that released it.
+    turn into a tag. A tag that never completes is text: an unfinished <think>
+    is answer text, and an unfinished </think> is thinking text.
+
+    feed and finish return the answer text as (arrival time, text). Held text
+    comes out with the time when it arrived, not the time of the delta that
+    released it. The splitter only counts the thinking text.
     """
 
     def __init__(self):
@@ -29,13 +33,10 @@ class ThinkTagSplitter:
         self.held = ""
         """In state "thinking": the end of the text, when it can still turn into </think>."""
         self.saw_think_tag = False
+        self.thinking_chars = 0
 
-    def feed(self, arrived: float, text: str) -> list[tuple[str, float, str]]:
-        """Return (channel, time, text) for the text that is now known to be thinking or answer.
-
-        The time of answer text is the time when that text arrived. The time of thinking text is
-        the time of this delta, and no metric reads it.
-        """
+    def feed(self, arrived: float, text: str) -> list[tuple[float, str]]:
+        """Take one content delta. Return the answer text that is now decided."""
         if self.state == "start":
             self.undecided.append((arrived, text))
             stripped = "".join(part for _, part in self.undecided).lstrip()
@@ -48,23 +49,28 @@ class ThinkTagSplitter:
                 return []
             else:
                 self.state = "answer"
-                released, self.undecided = self.undecided, []
-                return [("answer", at, part) for at, part in released]
-        out = []
+                return self._release_undecided()
         if self.state == "thinking":
-            before, close, text = (self.held + text).partition(THINK_CLOSE)
+            thinking, close, text = (self.held + text).partition(THINK_CLOSE)
             if close:
                 self.state = "answer"
                 self.held = ""
             else:
-                keep = _longest_suffix_that_starts(before, THINK_CLOSE)
-                self.held = before[len(before) - keep:]
-                before = before[:len(before) - keep]
-            if before:
-                out.append(("thinking", arrived, before))
-        if text:
-            out.append(("answer", arrived, text))
-        return out
+                keep = _longest_suffix_that_starts(thinking, THINK_CLOSE)
+                self.held = thinking[len(thinking) - keep:]
+                thinking = thinking[:len(thinking) - keep]
+            self.thinking_chars += len(thinking)
+        return [(arrived, text)] if text else []
+
+    def finish(self) -> list[tuple[float, str]]:
+        """Take the end of the stream. Return the answer text that was still undecided."""
+        self.thinking_chars += len(self.held)
+        self.held = ""
+        return self._release_undecided()
+
+    def _release_undecided(self) -> list[tuple[float, str]]:
+        released, self.undecided = self.undecided, []
+        return released
 
 
 def _longest_suffix_that_starts(text: str, tag: str) -> int:
@@ -111,17 +117,15 @@ def analyze(lines: list[tuple[float, str]]) -> dict:
                     break
             if delta.get("content"):
                 text_times.append(arrived)
-                for channel, text_arrived, text in splitter.feed(arrived, delta["content"]):
-                    if channel == "thinking":
-                        thinking_chars += len(text)
-                    else:
-                        answer.append((text_arrived, text))
+                answer += splitter.feed(arrived, delta["content"])
 
     if finish_reason is None:
         return {"error": "stream_interrupted"}
     if not text_times:
         return {"error": "empty_response"}
 
+    answer += splitter.finish()
+    thinking_chars += splitter.thinking_chars
     while answer and not answer[0][1].strip():
         answer.pop(0)
     if answer:
