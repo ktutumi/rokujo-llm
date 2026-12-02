@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rokujo-llm.com/schema/run.schema.json",
+  "title": "Measurement run record",
+  "description": "One run of the harness against one model on one machine. A null value means that the harness did not measure the value. A null value never means zero.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "run_id", "created_at", "synthetic", "hardware", "runtime", "model",
+    "config", "prompt_set", "harness", "token_count_source", "trials", "aggregates"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "run_id": { "type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z-[a-z0-9][a-z0-9.-]*-[0-9a-f]{4}$" },
+    "created_at": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$" },
+    "synthetic": {
+      "type": "boolean",
+      "description": "True when the server identified itself as the test stub. A synthetic record holds no real measurement and must not be published."
+    },
+    "hardware": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/label", "description": "Label that the operator passes on the command line. The harness does not read the hostname." }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "$ref": "#/$defs/label" },
+        "version": { "type": ["string", "null"] }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "quantization"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "Model name as sent in the request." },
+        "quantization": { "type": ["string", "null"] }
+      }
+    },
+    "config": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "execution_mode", "cache_mode", "max_tokens", "temperature", "top_p", "extra_body"],
+      "properties": {
+        "label": { "$ref": "#/$defs/label" },
+        "execution_mode": {
+          "enum": ["plain", "speculative"],
+          "description": "Declared by the operator. speculative means that the server ran speculative decoding, for example MTP or a draft model."
+        },
+        "cache_mode": {
+          "enum": ["cold", "warm"],
+          "description": "cold means that every request starts with a unique line, so the server cannot reuse a cached prefix."
+        },
+        "max_tokens": { "type": "integer", "minimum": 1 },
+        "temperature": { "type": "number", "minimum": 0 },
+        "top_p": { "type": "number", "minimum": 0, "maximum": 1 },
+        "extra_body": { "type": "object", "description": "Extra request fields, for example a switch that turns thinking off. The harness rejects n and every field that it sets itself, for example messages or max_tokens." }
+      }
+    },
+    "prompt_set": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sha256"],
+      "properties": {
+        "id": { "$ref": "#/$defs/label" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "harness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["git_commit", "git_dirty", "python"],
+      "properties": {
+        "git_commit": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+        "git_dirty": { "type": ["boolean", "null"], "description": "True when the harness ran with uncommitted changes." },
+        "python": { "type": "string" }
+      }
+    },
+    "token_count_source": {
+      "enum": ["server_usage", null],
+      "description": "server_usage means that token counts come from the usage object in the stream. null means that no trial has a token count."
+    },
+    "trials": { "type": "array", "items": { "$ref": "#/$defs/trial" } },
+    "aggregates": {
+      "type": "object",
+      "description": "Statistics per prompt kind, over trials with ok true and warmup false.",
+      "additionalProperties": false,
+      "propertyNames": { "enum": ["prose", "code"] },
+      "patternProperties": { "^(prose|code)$": { "$ref": "#/$defs/aggregate" } }
+    }
+  },
+  "$defs": {
+    "label": { "type": "string", "pattern": "^[a-z0-9][a-z0-9.-]*$" },
+    "seconds": { "type": ["number", "null"], "minimum": 0 },
+    "count": { "type": ["integer", "null"], "minimum": 0 },
+    "rate": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+    "stats": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["median", "min", "max"],
+      "properties": {
+        "median": { "type": "number" },
+        "min": { "type": "number" },
+        "max": { "type": "number" }
+      }
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["n", "ttft_s", "ttfa_s", "answer_chars_per_s", "decode_tokens_per_s"],
+      "properties": {
+        "n": { "type": "integer", "minimum": 0 },
+        "ttft_s": { "$ref": "#/$defs/stats" },
+        "ttfa_s": { "$ref": "#/$defs/stats" },
+        "answer_chars_per_s": { "$ref": "#/$defs/stats" },
+        "decode_tokens_per_s": { "$ref": "#/$defs/stats" }
+      }
+    },
+    "trial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "index", "prompt_id", "kind", "warmup", "ok", "error", "http_status", "finish_reason",
+        "reasoning_format", "ttft_s", "ttfa_s", "thinking_s", "answer_s", "total_s",
+        "thinking_chars", "answer_chars", "answer_chars_per_s",
+        "prompt_tokens", "completion_tokens", "reasoning_tokens", "decode_tokens_per_s", "log"
+      ],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "prompt_id": { "$ref": "#/$defs/label" },
+        "kind": { "enum": ["prose", "code"] },
+        "warmup": { "type": "boolean", "description": "A warm-up trial is recorded but excluded from aggregates." },
+        "ok": { "type": "boolean" },
+        "error": {
+          "enum": [null, "http_error", "connection_error", "timeout", "stream_interrupted", "empty_response", "multiple_choices"],
+          "description": "null when the trial succeeded. multiple_choices means that a chunk of the response held more than one choice, or a choice with an index other than 0, so no metric describes a single completion."
+        },
+        "http_status": { "type": ["integer", "null"] },
+        "finish_reason": { "type": ["string", "null"] },
+        "reasoning_format": {
+          "enum": [null, "none", "reasoning", "reasoning_content", "think_tag"],
+          "description": "How the server sent thinking text: the delta field reasoning, the delta field reasoning_content, or a <think> block at the start of the content."
+        },
+        "ttft_s": { "$ref": "#/$defs/seconds", "description": "Seconds from sending the request to the first non-empty thinking or answer text." },
+        "ttfa_s": { "$ref": "#/$defs/seconds", "description": "Seconds from sending the request to the first non-whitespace character of the answer." },
+        "thinking_s": { "$ref": "#/$defs/seconds", "description": "ttfa_s minus ttft_s when the server sent thinking text. null when it sent none." },
+        "answer_s": { "$ref": "#/$defs/seconds", "description": "Seconds from the first to the last answer text." },
+        "total_s": { "$ref": "#/$defs/seconds", "description": "Seconds from sending the request to the [DONE] line, or to the end of the response body when the server sends no [DONE] line." },
+        "thinking_chars": { "$ref": "#/$defs/count", "description": "Unicode code points of thinking text." },
+        "answer_chars": { "$ref": "#/$defs/count", "description": "Unicode code points of the answer, from its first non-whitespace character." },
+        "answer_chars_per_s": { "$ref": "#/$defs/rate", "description": "Answer characters that arrived after the first answer text, divided by answer_s." },
+        "prompt_tokens": { "$ref": "#/$defs/count" },
+        "completion_tokens": { "$ref": "#/$defs/count" },
+        "reasoning_tokens": { "$ref": "#/$defs/count" },
+        "decode_tokens_per_s": { "$ref": "#/$defs/rate", "description": "completion_tokens minus one, divided by the seconds from the first to the last thinking or answer text." },
+        "log": { "type": "string", "description": "Path of the raw stream log, relative to the log directory." }
+      }
+    }
+  }
+}

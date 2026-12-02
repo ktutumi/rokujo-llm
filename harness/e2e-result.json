@@ -1,0 +1,168 @@
+{
+  "pass": true,
+  "timestamp": "2026-12-02T06:22:14Z",
+  "python": "3.14.7",
+  "checks_total": 862,
+  "checks_failed": 0,
+  "time_tolerance_s": 0.04,
+  "rate_tolerance": 0.3,
+  "cases": {
+    "plain": {
+      "checks": 88,
+      "failed": 0
+    },
+    "reasoning_content": {
+      "checks": 28,
+      "failed": 0
+    },
+    "reasoning": {
+      "checks": 28,
+      "failed": 0
+    },
+    "think_tag_split": {
+      "checks": 26,
+      "failed": 0
+    },
+    "no_usage": {
+      "checks": 36,
+      "failed": 0
+    },
+    "sse_quirks": {
+      "checks": 32,
+      "failed": 0
+    },
+    "single_delta": {
+      "checks": 18,
+      "failed": 0
+    },
+    "http_500": {
+      "checks": 43,
+      "failed": 0
+    },
+    "abort_mid_stream": {
+      "checks": 43,
+      "failed": 0
+    },
+    "no_finish_reason": {
+      "checks": 43,
+      "failed": 0
+    },
+    "empty": {
+      "checks": 43,
+      "failed": 0
+    },
+    "two_choices": {
+      "checks": 43,
+      "failed": 0
+    },
+    "two_choices_in_one_chunk": {
+      "checks": 43,
+      "failed": 0
+    },
+    "stall": {
+      "checks": 44,
+      "failed": 0
+    },
+    "connection_refused": {
+      "checks": 43,
+      "failed": 0
+    },
+    "echo_model_path": {
+      "checks": 3,
+      "failed": 0
+    },
+    "model_is_local_path": {
+      "checks": 3,
+      "failed": 0
+    },
+    "extra_body_sets_model": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_messages": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_max_tokens": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_temperature": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_top_p": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_stream": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_stream_options": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_n": {
+      "checks": 4,
+      "failed": 0
+    },
+    "extra_body_sets_n_to_one": {
+      "checks": 4,
+      "failed": 0
+    },
+    "model_label": {
+      "checks": 5,
+      "failed": 0
+    },
+    "answer_mentions_localhost": {
+      "checks": 8,
+      "failed": 0
+    },
+    "answer_starts_like_think_tag": {
+      "checks": 33,
+      "failed": 0
+    },
+    "cut_off_before_think_tag": {
+      "checks": 29,
+      "failed": 0
+    },
+    "cut_off_in_close_tag": {
+      "checks": 29,
+      "failed": 0
+    },
+    "body_open_after_done": {
+      "checks": 32,
+      "failed": 0
+    },
+    "body_open_after_done_short_timeout": {
+      "checks": 32,
+      "failed": 0
+    },
+    "answer_holds_done_marker": {
+      "checks": 32,
+      "failed": 0
+    },
+    "git_state first run": {
+      "checks": 4,
+      "failed": 0
+    },
+    "git_state second run": {
+      "checks": 4,
+      "failed": 0
+    },
+    "git_state edited harness": {
+      "checks": 4,
+      "failed": 0
+    },
+    "slow_first": {
+      "checks": 6,
+      "failed": 0
+    },
+    "stub": {
+      "checks": 1,
+      "failed": 0
+    }
+  },
+  "failed_checks": []
+}

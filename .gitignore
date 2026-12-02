@@ -12,3 +12,6 @@ __pycache__/
 # Node
 node_modules/
 dist/
+
+# Records and logs that the E2E test writes. They are synthetic.
+harness/e2e/out/
