@@ -69,5 +69,5 @@ A record made against the stub has `synthetic` set to true. Do not copy such a r
 
 - No real server has been measured with this harness yet. The three thinking formats in the scenarios follow public descriptions, not captured streams.
 - The harness finds a second completion by its choice index, or by two choices in one chunk. It cannot find one that a server sends in later chunks without an index.
-- If a server sends no `data: [DONE]` line and also leaves the response body open, the trial fails with the error `timeout` after `--timeout` seconds.
+- The harness reads lines that end with LF or CRLF, and it stops at a complete `data: [DONE]` line. If a server sends no such line and also leaves the response body open, the trial fails with the error `timeout` once no bytes arrive for `--timeout` seconds.
 - The harness measures one request at a time. It does not measure power, concurrency, or long contexts.

@@ -93,9 +93,9 @@ def run_case(case, base_url, model, extra_args=(), expect_records=1, harness=HAR
 
 
 def last_log_lines(log_dir):
-    """The last line of the response that each stream log holds."""
-    return [json.loads(log.read_text(encoding="utf-8").splitlines()[-1])["line"]
-            for log in sorted(log_dir.rglob("*.jsonl"))]
+    """The last line of the response that each stream log holds, or None for a log without lines."""
+    logs = [log.read_text(encoding="utf-8").splitlines() for log in sorted(log_dir.rglob("*.jsonl"))]
+    return [json.loads(lines[-1])["line"] if lines else None for lines in logs]
 
 
 def measured(record):
@@ -388,6 +388,7 @@ def main():
                   record["aggregates"]["prose"]["ttft_s"]["max"], 0.15)
 
     server.shutdown()
+    server.server_close()
     equal("stub: no request handler raised", server.errors, [])
     passed = all(c["pass"] for c in checks)
     cases = {}

@@ -18,7 +18,8 @@ STUB_HEADER = "X-Rokujo-Stub"
 
 
 class StubServer(ThreadingHTTPServer):
-    daemon_threads = True
+    daemon_threads = False
+    """server_close waits for the request handlers, so errors is complete after it."""
 
     def __init__(self, scenarios):
         super().__init__(("127.0.0.1", 0), _Handler)
