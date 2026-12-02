@@ -25,7 +25,7 @@ The harness does not know other names that a server accepts for those fields, fo
 The command writes two things:
 
 - `data/runs/<run_id>.json` is the run record. `data/schema/run.schema.json` defines every field.
-- `logs/<run_id>/trial-NN.jsonl` is the raw response of each trial. Each line holds the arrival time in seconds and one line of the response body.
+- `logs/<run_id>/trial-NN.jsonl` is the raw response of each trial. Each line holds the arrival time in seconds and one line of the response body. The harness stops reading at the `data: [DONE]` line, so the log ends there.
 
 The record holds the labels that you pass on the command line. It does not hold the base URL, the host name, or the user name.
 
@@ -69,4 +69,5 @@ A record made against the stub has `synthetic` set to true. Do not copy such a r
 
 - No real server has been measured with this harness yet. The three thinking formats in the scenarios follow public descriptions, not captured streams.
 - The harness finds a second completion by its choice index, or by two choices in one chunk. It cannot find one that a server sends in later chunks without an index.
+- If a server sends no `data: [DONE]` line and also leaves the response body open, the trial fails with the error `timeout` after `--timeout` seconds.
 - The harness measures one request at a time. It does not measure power, concurrency, or long contexts.

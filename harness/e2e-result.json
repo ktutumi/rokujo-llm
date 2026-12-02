@@ -1,8 +1,8 @@
 {
   "pass": true,
-  "timestamp": "2026-12-01T00:40:44Z",
+  "timestamp": "2026-12-02T05:45:56Z",
   "python": "3.14.7",
-  "checks_total": 765,
+  "checks_total": 862,
   "checks_failed": 0,
   "time_tolerance_s": 0.04,
   "rate_tolerance": 0.3,
@@ -131,6 +131,18 @@
       "checks": 29,
       "failed": 0
     },
+    "body_open_after_done": {
+      "checks": 32,
+      "failed": 0
+    },
+    "body_open_after_done_short_timeout": {
+      "checks": 32,
+      "failed": 0
+    },
+    "answer_holds_done_marker": {
+      "checks": 32,
+      "failed": 0
+    },
     "git_state first run": {
       "checks": 4,
       "failed": 0
@@ -145,6 +157,10 @@
     },
     "slow_first": {
       "checks": 6,
+      "failed": 0
+    },
+    "stub": {
+      "checks": 1,
       "failed": 0
     }
   },

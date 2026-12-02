@@ -151,7 +151,7 @@
         "ttfa_s": { "$ref": "#/$defs/seconds", "description": "Seconds from sending the request to the first non-whitespace character of the answer." },
         "thinking_s": { "$ref": "#/$defs/seconds", "description": "ttfa_s minus ttft_s when the server sent thinking text. null when it sent none." },
         "answer_s": { "$ref": "#/$defs/seconds", "description": "Seconds from the first to the last answer text." },
-        "total_s": { "$ref": "#/$defs/seconds", "description": "Seconds from sending the request to the end of the stream." },
+        "total_s": { "$ref": "#/$defs/seconds", "description": "Seconds from sending the request to the [DONE] line, or to the end of the response body when the server sends no [DONE] line." },
         "thinking_chars": { "$ref": "#/$defs/count", "description": "Unicode code points of thinking text." },
         "answer_chars": { "$ref": "#/$defs/count", "description": "Unicode code points of the answer, from its first non-whitespace character." },
         "answer_chars_per_s": { "$ref": "#/$defs/rate", "description": "Answer characters that arrived after the first answer text, divided by answer_s." },

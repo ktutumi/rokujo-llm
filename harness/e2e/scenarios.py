@@ -133,6 +133,28 @@ SCENARIOS = {
         done(0.22),
     ),
 
+    # The server sends [DONE] and leaves the response body open. It sends no blank line after
+    # [DONE]. The harness must stop at [DONE]. If it waits for the end of the body, total_s comes
+    # out 1.2 s too long, and a short timeout turns the finished trial into a failure.
+    "body_open_after_done": stream(
+        *PLAIN_EVENTS, data(0.28, usage=USAGE_4), [[0.29, "data: [DONE]"]], end_t=1.5
+    ),
+
+    # Only a whole line "data:" plus "[DONE]" ends the stream. An answer that holds the marker
+    # and a comment that holds it do not. The marker has no space after "data:" here. If the
+    # harness stops at the answer, the trial has no finish reason. If it misses the marker,
+    # total_s comes out 1.2 s too long.
+    "answer_holds_done_marker": stream(
+        data(0.05, ROLE),
+        [[0.10, ": [DONE]"], [0.10, ""]],
+        data(0.15, {"content": "data: [DONE]"}),
+        data(0.20, {"content": " は終端です"}),
+        data(0.27, finish="stop"),
+        data(0.28, usage=USAGE_4),
+        [[0.29, "data:[DONE]"]],
+        end_t=1.5,
+    ),
+
     # The server sends no usage. Token counts must be null, not a count of SSE events.
     "no_usage": stream(*PLAIN_EVENTS, done(0.29)),
 

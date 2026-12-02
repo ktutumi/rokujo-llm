@@ -3,9 +3,13 @@
 A scenario uses the same shape as a harness stream log: a list of [t, line],
 where t is seconds from the request and line is one line of the response body.
 A stream log captured from a real server can therefore replace a scenario.
+
+With the option end_t, the stub keeps the response body open after the last
+line, until end_t seconds from the request.
 """
 
 import json
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -20,11 +24,18 @@ class StubServer(ThreadingHTTPServer):
         super().__init__(("127.0.0.1", 0), _Handler)
         self.scenarios = scenarios
         self.requests = []
+        self.errors = []
+        """One entry for each exception that left a request handler."""
         self.lock = threading.Lock()
 
     @property
     def port(self):
         return self.server_address[1]
+
+    def handle_error(self, request, client_address):
+        del request, client_address
+        with self.lock:
+            self.errors.append(repr(sys.exception()))
 
     def start(self):
         threading.Thread(target=self.serve_forever, daemon=True).start()
@@ -77,8 +88,13 @@ class _Handler(BaseHTTPRequestHandler):
                 data = (line + "\n").encode()
                 self.wfile.write(f"{len(data):x}\r\n".encode() + data + b"\r\n")
                 self.wfile.flush()
+            delay = started + scenario.get("end_t", 0) - time.perf_counter()
+            if delay > 0:
+                time.sleep(delay)
+            # The harness can close the connection before it reads the whole body, so the stub must
+            # not wait for another request on it.
+            self.close_connection = True
             if scenario.get("end", "done") == "abort":
-                self.close_connection = True
                 return
             self.wfile.write(b"0\r\n\r\n")
             self.wfile.flush()

@@ -92,6 +92,12 @@ def run_case(case, base_url, model, extra_args=(), expect_records=1, harness=HAR
     return proc.returncode, record, log_dir
 
 
+def last_log_lines(log_dir):
+    """The last line of the response that each stream log holds."""
+    return [json.loads(log.read_text(encoding="utf-8").splitlines()[-1])["line"]
+            for log in sorted(log_dir.rglob("*.jsonl"))]
+
+
 def measured(record):
     return [t for t in record["trials"] if not t["warmup"]]
 
@@ -189,8 +195,9 @@ def main():
         equal("plain: trial log paths exist",
               [(log_dir / t["log"]).is_file() for t in record["trials"]], [True] * 5)
         first_log = [json.loads(line) for line in logs[0].read_text(encoding="utf-8").splitlines()]
-        equal("plain: stream log keeps every line of the scenario, in order",
-              [entry["line"] for entry in first_log], [line for _, line in SCENARIOS["plain"]["events"]])
+        sent = [line for _, line in SCENARIOS["plain"]["events"]]
+        equal("plain: stream log keeps every line of the scenario up to [DONE], in order",
+              [entry["line"] for entry in first_log], sent[:sent.index("data: [DONE]") + 1])
 
         requests = server.requests_for("plain")
         equal("plain: request count", len(requests), 5)
@@ -349,6 +356,26 @@ def main():
                       "ttfa_s": None, "thinking_s": None, "answer_s": None, "answer_chars_per_s": None},
                      (("ttft_s", 0.10),))
 
+    # --- the stream ends at [DONE]: the harness does not wait for the end of the response body.
+    for case, extra in (("body_open_after_done", []), ("body_open_after_done_short_timeout", ["--timeout", "0.4"])):
+        code, record, log_dir = run_case(case, base_url, "stub/body_open_after_done", extra)
+        equal(f"{case}: exit code", code, 0)
+        if record:
+            equal(f"{case}: measured trial count", len(measured(record)), 2)
+            check_trials(case, record, {**PLAIN_EXACT, "completion_tokens": 4},
+                         (*PLAIN_TIMES, ("total_s", 0.29)))
+            equal(f"{case}: every stream log ends at [DONE]", last_log_lines(log_dir), ["data: [DONE]"] * 3)
+
+    code, record, log_dir = run_case("answer_holds_done_marker", base_url, "stub/answer_holds_done_marker")
+    equal("answer_holds_done_marker: exit code", code, 0)
+    if record:
+        equal("answer_holds_done_marker: measured trial count", len(measured(record)), 2)
+        check_trials("answer_holds_done_marker", record,
+                     {**PLAIN_EXACT, "answer_chars": 18, "completion_tokens": 4},
+                     (("ttft_s", 0.15), ("ttfa_s", 0.15), ("answer_s", 0.05), ("total_s", 0.29)))
+        equal("answer_holds_done_marker: every stream log ends at [DONE]",
+              last_log_lines(log_dir), ["data:[DONE]"] * 3)
+
     # --- git state: a run adds files to logs/ and data/runs/, and that must not mark the harness as changed.
     check_git_state(base_url)
 
@@ -361,6 +388,7 @@ def main():
                   record["aggregates"]["prose"]["ttft_s"]["max"], 0.15)
 
     server.shutdown()
+    equal("stub: no request handler raised", server.errors, [])
     passed = all(c["pass"] for c in checks)
     cases = {}
     for c in checks:
